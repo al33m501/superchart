@@ -15,8 +15,9 @@ from streamlit_lightweight_charts import renderLightweightCharts
 load_dotenv()
 
 LOGGER = logging.getLogger(__name__)
-FUTURES = ("CRZ6", "MXZ6", "SiZ6")
-PRICE_PRECISION = {"CRZ6": 3, "MXZ6": 0, "SiZ6": 0}
+FUTURES = ("CRH7", "SiH7", "MXH7", "CRZ6", "MXZ6", "SiZ6")
+PRICE_PRECISION = {"CRZ6": 3, "MXZ6": 0, "SiZ6": 0,
+                   "CRH7": 3, "MXH7": 0, "SiH7": 0}
 OHLC = ["open", "high", "low", "close"]
 TIMEFRAMES = {
     "Daily": (252, None),
