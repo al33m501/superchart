@@ -1,4 +1,5 @@
 import copy
+from pathlib import Path
 import threading
 from unittest.mock import Mock
 
@@ -8,6 +9,9 @@ import requests
 from streamlit.testing.v1 import AppTest
 
 from superchart import screener_data as data
+
+
+SCREENER_PAGE = Path(__file__).resolve().parents[1] / "superchart" / "pages" / "screener.py"
 
 
 @pytest.fixture
@@ -138,7 +142,7 @@ def test_page_reads_cache_filters_and_never_calls_moex(cache, snapshot, monkeypa
     data.write_snapshot(snapshot)
     get = Mock(side_effect=AssertionError("Page must not request MOEX"))
     monkeypatch.setattr(data.requests, "get", get)
-    app = AppTest.from_file("superchart/pages/screener.py", default_timeout=10).run()
+    app = AppTest.from_file(SCREENER_PAGE, default_timeout=10).run()
     assert not app.exception
     assert len(app.table) == 4
     assert list(app.table[0].value.index) == ["AAA"]
@@ -151,7 +155,7 @@ def test_page_reads_cache_filters_and_never_calls_moex(cache, snapshot, monkeypa
 
 def test_page_empty_then_new_snapshot_then_stale(cache, snapshot, monkeypatch):
     monkeypatch.setattr(data.requests, "get", Mock(side_effect=AssertionError("No network in UI")))
-    app = AppTest.from_file("superchart/pages/screener.py", default_timeout=10).run()
+    app = AppTest.from_file(SCREENER_PAGE, default_timeout=10).run()
     assert not app.exception
     assert len(app.error) == 1
     assert len(app.table) == 0
@@ -212,7 +216,7 @@ def test_error_status_is_visible_without_a_cache(cache, moex):
     assert status["state"] == "error"
     assert "SSLError" in status["message"]
     assert "secret-token" not in status["message"]
-    app = AppTest.from_file("superchart/pages/screener.py", default_timeout=10).run()
+    app = AppTest.from_file(SCREENER_PAGE, default_timeout=10).run()
     assert not app.exception
     assert len(app.error) == 1
     assert any("SSLError" in item.value for item in app.markdown)
